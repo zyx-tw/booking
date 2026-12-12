@@ -1,0 +1,17 @@
+[Unit]
+Description=booking: Booking.com MCP for the Claude Code sessions on kilo, through the real Chrome
+After=network-online.target
+
+[Service]
+EnvironmentFile=%h/.config/booking/env
+Environment=BOOKING_BROWSER_START=%h/.local/opt/booking/kilo/browser-start.sh
+Environment=BOOKING_DATA=%h/.local/share/booking
+# Node and satchel live in ~/.local/bin.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=%h/.local/opt/booking
+ExecStart=/usr/bin/env node app.mjs
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
