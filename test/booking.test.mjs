@@ -203,3 +203,12 @@ test("bookings reads the trips page when signed in", async () => {
   assert.equal(r.site.signed_in, true)
   assert.equal(r.site.upcoming[0].bookings, 2)
 })
+
+test("a sign-in code mail is not a booking, so auto still reads the trips page", async () => {
+  const mail = JSON.stringify([{ id: "c", date: "2026-12-12T09:16:00Z", from_addr: "noreply@booking.com", subject: "Booking.com－您的驗證碼是 ABC123" }])
+  const { booking, browser } = setup(() => ({ html: fixture("trips.html"), final_url: "https://secure.booking.com/mytrips.zh-tw.html" }), { satchel: async () => mail })
+  const r = await booking.bookings()
+  assert.equal(r.mail.count, 0)
+  assert.equal(browser.calls.length, 1)
+  assert.equal(r.site.signed_in, true)
+})
