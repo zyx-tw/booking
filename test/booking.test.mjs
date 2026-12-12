@@ -8,7 +8,7 @@ import { test } from "node:test"
 import { Booking, propertyRef, searchUrl, stay } from "../lib/booking.mjs"
 import { makeServer } from "../lib/mcp.mjs"
 import { Pace } from "../lib/pace.mjs"
-import { looksBlocked, parseProperty, parseSearch } from "../lib/parse.mjs"
+import { looksBlocked, parseProperty, parseSearch, parseTrips } from "../lib/parse.mjs"
 
 const fixture = (f) => fs.readFileSync(new URL(`fixtures/${f}`, import.meta.url), "utf8")
 const NOW = Date.parse("2026-12-12T08:00:00Z")
@@ -185,4 +185,21 @@ test("a sign-in page with a captcha widget is signed out, not a block", async ()
   const r = await booking.bookings({ source: "site" })
   assert.equal(r.site.signed_in, false)
   assert.equal(pace.paused(), "")
+})
+
+test("parseTrips sorts trips into upcoming, past and canceled, with clean links", () => {
+  const r = parseTrips(fixture("trips.html"))
+  assert.equal(r.upcoming.length, 1)
+  assert.deepEqual(r.upcoming[0], { status: "upcoming", destination: "京都", dates: "3月4日 - 3月7日", bookings: 2, link: "https://secure.booking.com/mytrips.zh-tw.html?tid=111aaa&tab=upcoming" })
+  assert.equal(r.past.length, 1)
+  assert.equal(r.past[0].destination, "台北")
+  assert.equal(r.canceled.length, 0)
+  assert.equal(parseTrips(fixture("search.html")), null)
+})
+
+test("bookings reads the trips page when signed in", async () => {
+  const { booking } = setup(() => ({ html: fixture("trips.html"), final_url: "https://secure.booking.com/mytrips.zh-tw.html", title: "您的旅程" }))
+  const r = await booking.bookings({ source: "site" })
+  assert.equal(r.site.signed_in, true)
+  assert.equal(r.site.upcoming[0].bookings, 2)
 })

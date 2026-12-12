@@ -69,7 +69,7 @@ On kilo, `bash scripts/install.sh` does all of this as a user unit. See [Deploy]
 | `search` | Stays for a destination, dates and guests, with filters and sorts the destination offers | read |
 | `property` | One stay for the dates: rooms, rates, terms, rooms left, scores and guest quotes | read |
 | `preview` | One rate summed up for the person to book: room, total, terms and the link | read |
-| `bookings` | The person's own bookings from confirmation mail, then the signed-in trips page | read |
+| `bookings` | The person's own bookings from confirmation mail, then the signed-in trips page: upcoming, past and canceled trips with dates, count and link | read |
 | `status` | Whether reads are paused, and how many are left in the window | read |
 
 ## Configuration
