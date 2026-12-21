@@ -8,6 +8,8 @@ import { test } from "node:test"
 import { Booking, propertyRef, searchUrl, stay } from "../lib/booking.mjs"
 import { makeServer } from "../lib/mcp.mjs"
 import { Pace } from "../lib/pace.mjs"
+import { createServer } from "../lib/server.mjs"
+import { checkMcpStandard } from "./mcp-standard.mjs"
 import { looksBlocked, parseProperty, parseSearch, parseTrips } from "../lib/parse.mjs"
 
 const fixture = (f) => fs.readFileSync(new URL(`fixtures/${f}`, import.meta.url), "utf8")
@@ -178,6 +180,19 @@ test("the MCP server lists the 5 tools, none of which writes", async () => {
   const tools = Object.keys(server._registeredTools)
   assert.deepEqual(tools.sort(), ["bookings", "preview", "property", "search", "status"])
   for (const t of Object.values(server._registeredTools)) assert.equal(t.annotations.readOnlyHint, true)
+})
+
+test("MCP standard: both eras, no echoed version, strict tools, a 401 challenge", async () => {
+  const { booking } = setup(site)
+  const server = createServer({ booking, token: "t0k", version: "1.2.3" })
+  await new Promise((r) => server.listen(0, "127.0.0.1", r))
+  try {
+    const url = `http://127.0.0.1:${server.address().port}/mcp`
+    const tools = await checkMcpStandard({ url, token: "t0k", realm: "booking", version: "1.2.3", readOnly: "status" })
+    for (const t of tools) assert.equal(t.annotations.readOnlyHint, true)
+  } finally {
+    server.close()
+  }
 })
 
 test("a sign-in page with a captcha widget is signed out, not a block", async () => {
