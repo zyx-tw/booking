@@ -6,7 +6,8 @@ Rules for changing this repository.
 
 - `app.mjs`: reads the environment and starts the service on 127.0.0.1.
 - `lib/server.mjs`: HTTP: `/healthz`, and `/mcp` behind `BOOKING_TOKEN`.
-- `lib/mcp.mjs`: the MCP tools and the instructions an agent reads.
+- `lib/mcp.mjs`: the MCP tools and the instructions an agent reads. Every tool has a title, `readOnlyHint` and `destructiveHint`, and a strict input that refuses extra arguments.
+- `lib/mcp-http.mjs`: one stateless `/mcp` for MCP 2026-07-28 (`server/discover`) and the 2025 `initialize` era.
 - `lib/booking.mjs`: what the tools do: search, property, preview, bookings and status.
 - `lib/parse.mjs`: the parsers for each page, and the check for a challenge or a block.
 - `lib/pace.mjs`: one read at a time, the per-kind limits and the hour's pause after a block.
